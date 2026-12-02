@@ -4,13 +4,13 @@
 
 ## 1. 工具
 
-| 工具 | 用途 |
-|---|---|
-| `office_inspect` | 绑定当前焦点文档，返回 `session` |
-| `slides_read_presentation` | 读取当前演示文稿、revision 和 composition |
-| `slides_compose_presentation` | 用语义 deck schema 整稿生成或追加页面 |
-| `slides_get_capabilities` | 查询 GenOffice `presentation/v1` 字段、枚举和示例 |
-| `slides_edit_presentation` | 通过受限原生程序做局部精确修改 |
+| 工具                          | 用途                                              |
+| ----------------------------- | ------------------------------------------------- |
+| `office_inspect`              | 绑定当前焦点文档，返回 `session`                  |
+| `slides_read_presentation`    | 读取当前演示文稿、revision 和 composition         |
+| `slides_compose_presentation` | 用语义 deck schema 整稿生成或追加页面             |
+| `slides_get_capabilities`     | 查询 GenOffice `presentation/v1` 字段、枚举和示例 |
+| `slides_edit_presentation`    | 通过受限原生程序做局部精确修改                    |
 
 不要把 `slides_compose_presentation` 当成任意程序执行器，也不要在普通生成中手写大段 `presentation/v1`。
 
@@ -118,17 +118,17 @@
 
 GenOffice 会返回结构 validation：
 
-| Code | 处理 |
-|---|---|
-| `TEXT_OVERLAP_RISK` | 高优先；移动、缩短或拆页 |
-| `TEXT_DECORATION_OVERLAP_RISK` | 高优先；移开装饰线或文本 |
-| `INVALID_ELEMENT_BOX` | 高优先；修正尺寸和位置 |
-| `TEXT_OVERFLOW_RISK` | 缩短文案、改变版式或拆页 |
-| `TEXT_NEAR_SLIDE_EDGE` | 扩大安全边距 |
-| `ELEMENT_OUT_OF_BOUNDS` | 把对象移回画布 |
-| `OVERSIZED_TEXT_BOX` | 缩短文本框或调整内容区域 |
-| `EMPTY_CONTENT_FRAME` | 填入真实内容或删除空容器 |
-| `EMPTY_FRAME_RISK` | 确认是装饰，否则删除或补内容 |
+| Code                           | 处理                         |
+| ------------------------------ | ---------------------------- |
+| `TEXT_OVERLAP_RISK`            | 高优先；移动、缩短或拆页     |
+| `TEXT_DECORATION_OVERLAP_RISK` | 高优先；移开装饰线或文本     |
+| `INVALID_ELEMENT_BOX`          | 高优先；修正尺寸和位置       |
+| `TEXT_OVERFLOW_RISK`           | 缩短文案、改变版式或拆页     |
+| `TEXT_NEAR_SLIDE_EDGE`         | 扩大安全边距                 |
+| `ELEMENT_OUT_OF_BOUNDS`        | 把对象移回画布               |
+| `OVERSIZED_TEXT_BOX`           | 缩短文本框或调整内容区域     |
+| `EMPTY_CONTENT_FRAME`          | 填入真实内容或删除空容器     |
+| `EMPTY_FRAME_RISK`             | 确认是装饰，否则删除或补内容 |
 
 `validation.summary.qualityPassed` 在存在错误或 high 风险时为 false。
 它只验证结构和排版风险，不会判断内容价值、品牌准确性或视觉审美。
@@ -140,4 +140,3 @@ GenOffice 会返回结构 validation：
 - 工具返回失败：说明真实失败范围，不伪造成功。
 - 当前没有 PPT：让用户先打开或创建 PPT。
 - 看不到当前编辑器：不要创建另一个文件替代。
-

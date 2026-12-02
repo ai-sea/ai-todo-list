@@ -105,7 +105,7 @@ for (const entry of await readdir(packagesRoot, { withFileTypes: true })) {
     pages,
     publicFiles,
     packageFiles,
-    capabilities: plugin.document?.capabilities ?? null,
+    capabilities: plugin.capabilities ?? plugin.document?.capabilities ?? null,
   };
 }
 if (Object.keys(packages).length === 0) {
@@ -170,6 +170,7 @@ for (const [id, plugin] of Object.entries(packages)) {
     throw new Error('Plugin entry is part of the host: ' + id);
   }
   const destination = join(stage, id);
+  await mkdir(destination, { recursive: true });
   let bytes = 0;
   const sha256 = {};
   const archive = thin ? new JSZip() : null;

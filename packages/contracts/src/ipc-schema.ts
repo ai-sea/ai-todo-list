@@ -567,6 +567,10 @@ export interface IpcRegistry {
     import('./plugin-packages.js').PluginPackageRequest,
     IpcResult<import('./plugin-packages.js').PluginPackageStatus>
   >;
+  'plugin.capabilities': IpcChannel<
+    import('./plugin-packages.js').PluginCapabilityRequest,
+    IpcResult<import('./plugin-packages.js').PluginCapabilityResponse>
+  >;
   'app.compactSize': IpcChannel<{ count: number }, IpcResult<void>>;
   'app.compactConfigure': IpcChannel<{ enabled?: boolean; opacity?: number; alwaysOnTop?: boolean }, IpcResult<import('./compact-preferences.js').CompactPreferences>>;
   'app.compactMenu': IpcChannel<undefined, IpcResult<void>>;

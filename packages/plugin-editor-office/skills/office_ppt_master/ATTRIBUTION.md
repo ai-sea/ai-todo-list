@@ -11,4 +11,3 @@ methods from [PPT Master](https://github.com/hugohe3/ppt-master).
 The integration targets GenOffice `presentation/v1` through the AI待办 Office plugin.
 It does not bundle or execute the upstream Python, SVG, template, narration or export pipelines.
 The upstream MIT license is reproduced in `LICENSE`.
-

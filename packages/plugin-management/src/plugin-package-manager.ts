@@ -51,7 +51,7 @@ export class PluginPackageManager {
       if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) {
         throw new Error('Invalid plugin package id: ' + id);
       }
-      if (!payload.version || !payload.files.length) {
+      if (!payload.version || (payload.entry !== null && !payload.files.length)) {
         throw new Error('Incomplete plugin package payload: ' + id);
       }
       if (new Set(payload.files).size !== payload.files.length) {

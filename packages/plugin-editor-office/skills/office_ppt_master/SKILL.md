@@ -34,13 +34,13 @@ metadata:
 
 先调用 `office_inspect` 确认当前焦点是 PPTX，取得 `session`。
 
-| 用户意图 | 执行路径 |
-|---|---|
-| 新建、重做整份演示文稿 | 读取当前文稿，规划完整 deck，使用 `slides_compose_presentation` 的 `replace` |
-| 续写、追加几页 | 读取当前文稿，保留原始演示目标，使用 `append` |
-| 美化或调整现有页面 | 先读取；能用语义版式重建时用 `compose`，否则局部使用 `slides_edit_presentation` |
-| 局部文字、对象或品牌细节修改 | 查询 `slides_get_capabilities` 后使用 `slides_edit_presentation` |
-| 没有可操作的 PPT | 请用户先打开或新建 PPT，不要另建文件替代 |
+| 用户意图                     | 执行路径                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| 新建、重做整份演示文稿       | 读取当前文稿，规划完整 deck，使用 `slides_compose_presentation` 的 `replace`    |
+| 续写、追加几页               | 读取当前文稿，保留原始演示目标，使用 `append`                                   |
+| 美化或调整现有页面           | 先读取；能用语义版式重建时用 `compose`，否则局部使用 `slides_edit_presentation` |
+| 局部文字、对象或品牌细节修改 | 查询 `slides_get_capabilities` 后使用 `slides_edit_presentation`                |
+| 没有可操作的 PPT             | 请用户先打开或新建 PPT，不要另建文件替代                                        |
 
 `slides_compose_presentation` 是整稿生成和重做的默认入口。
 `slides_edit_presentation` 只用于结构化版式无法表达的局部精确修改。
@@ -100,4 +100,3 @@ metadata:
 - 主题颜色对比不足：调整颜色角色或主题；不要靠加粗弥补可读性。
 - 工具失败：报告真实失败范围，不创建同名替代文稿，不通过文件或 shell 绕过编辑器。
 - 用户内容在读取后发生变化：必须重新读取，不能复用旧 revision。
-

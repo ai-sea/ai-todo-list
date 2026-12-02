@@ -100,4 +100,3 @@
 - `anchor`、`dense`、`breathing` 页面形成了有意的节奏变化。
 - `validation.summary.qualityPassed` 为 true 只表示结构底线通过，不表示内容正确或视觉优秀。
 - 最终说明的是实际完成范围，而不是计划范围。
-

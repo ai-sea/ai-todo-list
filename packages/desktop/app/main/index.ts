@@ -1,6 +1,6 @@
 // Single source of truth for IPC handlers wiring, window factory, lifecycle.
 
-import { app, BrowserWindow, protocol, net, webContents } from 'electron';
+import { app, BrowserWindow, protocol, net, shell, webContents } from 'electron';
 import {
   configureApplicationIdentity,
   createMainWindow as createPlatformMainWindow,
@@ -22,7 +22,6 @@ import {
   APP_SERVICE_KEYS,
   DRAWING_EXTENSION_SERVICE_ID,
   type AICapabilityPack,
-  type PluginPackageResourceService,
   type DrawingExtensionService,
 } from '@ai-todo/contracts';
 import { TaskWorkService } from './files/task-work-service';
@@ -46,6 +45,9 @@ import { registerTodoHandlers } from './ipc/todo-handlers';
 import { registerContentHandlers } from './ipc/content-handlers';
 import { registerDocumentHandlers } from './ipc/document-handlers';
 import { officeFileTypes } from './files/office-templates';
+import { registerPluginCapabilityHandlers } from './ipc/plugin-capability-handlers';
+import { createPluginCapabilityRuntime } from './plugin-capabilities/provider';
+import { createPluginOAuthService, settingsPluginCredentialPersistence } from './plugin-capabilities/oauth';
 import { registerPluginPackageHandlers } from './ipc/plugin-package-handlers';
 import { registerDiagnosticsHandlers } from './ipc/diagnostics-handler';
 import { registerHealthHandlers } from './ipc/health-handler';
@@ -292,6 +294,21 @@ function bootstrap(userDataDir: string): void {
       coreHandlers.capture(() =>
         registerPluginPackageHandlers(pluginPackages, defaultPluginSource)
       );
+      const pluginCapabilityRuntime = createPluginCapabilityRuntime({
+        catalog: pluginPackages,
+        oauth: createPluginOAuthService({
+          persistence: settingsPluginCredentialPersistence(settings),
+          openExternal: url => void shell.openExternal(url),
+        }),
+        onError: error => logger.warn(`plugin AI capabilities: ${
+          error instanceof Error ? error.message : String(error)
+        }`),
+      });
+      coreHandlers.capture(() => registerPluginCapabilityHandlers(pluginCapabilityRuntime));
+      coreRuntime.application.ctx.provide(
+        APP_SERVICE_KEYS.pluginCapabilities,
+        pluginCapabilityRuntime,
+      );
       const rendererAssets = {
         rendererRoot,
         resolveAsset: (relativePath: string) =>
@@ -311,10 +328,9 @@ function bootstrap(userDataDir: string): void {
         officeOpener ??= import(
           pathToFileURL(join(__dirname, 'office-host.js')).href
         ).then(module => {
-          const packageResources =
-            coreRuntime.application.ctx.get<PluginPackageResourceService>(
-              APP_SERVICE_KEYS.pluginPackages,
-            );
+          const packageResources = coreRuntime.application.ctx.get(
+            APP_SERVICE_KEYS.pluginPackages,
+          );
           if (!packageResources) throw new Error('plugin.packages is unavailable');
           const embedder: OfficeOpener = module.createOfficeDocumentEmbedder(
             main,
@@ -323,7 +339,7 @@ function bootstrap(userDataDir: string): void {
               installApplicationProtocol(editorSession.protocol, rendererAssets),
             {
               focusedPath: () => focusedOfficePath(),
-              resolveResource: relativePath =>
+              resolveResource: (relativePath: string) =>
                 packageResources.packageFile('office', relativePath) ?? undefined,
             },
           );
@@ -475,6 +491,30 @@ function bootstrap(userDataDir: string): void {
         return join(resolveTaskDir(focus.todoId), focus.documentFileName);
       };
 
+      const aiTools = coreRuntime.application.ctx.get(APP_SERVICE_KEYS.aiTools);
+      if (!aiTools) throw new Error('ai.tools is unavailable');
+      let disposePluginCapabilityPack: (() => void | Promise<void>) | undefined;
+      let pluginCapabilitySync = Promise.resolve();
+      let pluginCapabilitiesShuttingDown = false;
+      const syncPluginCapabilities = (): Promise<void> => {
+        pluginCapabilitySync = pluginCapabilitySync.then(async () => {
+          if (pluginCapabilitiesShuttingDown) return;
+          const dispose = disposePluginCapabilityPack;
+          disposePluginCapabilityPack = undefined;
+          await dispose?.();
+          const pack = pluginCapabilityRuntime.pack();
+          if (pack) disposePluginCapabilityPack = aiTools.registerPack(pack);
+        }).catch(error => {
+          logger.warn(`plugin capability pack: ${
+            error instanceof Error ? error.message : String(error)
+          }`);
+        });
+        return pluginCapabilitySync;
+      };
+      const unsubscribePluginCapabilities = pluginCapabilityRuntime.subscribe(() => {
+        void syncPluginCapabilities();
+      });
+      await syncPluginCapabilities();
       const repo = new TodoRepo((names) => tags.activateUsedNames(names), {
         store: taskMeta,
         progressLog,
@@ -1140,6 +1180,12 @@ function bootstrap(userDataDir: string): void {
             return false;
           }
           try {
+            pluginCapabilitiesShuttingDown = true;
+            unsubscribePluginCapabilities();
+            await pluginCapabilitySync;
+            await disposePluginCapabilityPack?.();
+            disposePluginCapabilityPack = undefined;
+            await pluginCapabilityRuntime.dispose();
             const plugins = await optionalPluginsStart;
             await (plugins ?? optionalPlugins)?.dispose();
             if (officeOpener) (await officeOpener).dispose();

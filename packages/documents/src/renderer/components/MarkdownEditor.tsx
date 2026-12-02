@@ -783,10 +783,10 @@ export const MarkdownEditor: React.FC<{
   const onPaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>): void => {
     const items = e.clipboardData?.items;
     const html = e.clipboardData?.getData('text/html');
-    const tableMarkdown = html ? htmlTableToMarkdown(html) : null;
-    if (tableMarkdown) {
+    const htmlTableMarkdown = html ? htmlTableToMarkdown(html) : null;
+    if (htmlTableMarkdown) {
       e.preventDefault();
-      insertBlockAtCursor(tableMarkdown);
+      insertBlockAtCursor(htmlTableMarkdown);
       return;
     }
     if (!items || !todoId) return;
@@ -807,7 +807,7 @@ export const MarkdownEditor: React.FC<{
     if (images.length === 0) return;
     e.preventDefault();
     attachImages(images, 'pasted', todoId);
-  }, [attachImages, todoId]);
+  }, [attachImages, insertBlockAtCursor, todoId]);
 
   const hasImageFiles = (files: FileList | undefined): boolean =>
     Boolean(files && Array.from(files).some(file => file.type.startsWith('image/')));
